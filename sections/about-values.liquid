@@ -1,0 +1,44 @@
+<section class="about-values">
+  <div class="container">
+    <div class="section-header section-header--center">
+      <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+    </div>
+    <div class="about-values__grid">
+      {% for block in section.blocks %}
+        <div class="about-values__item" {{ block.shopify_attributes }}>
+          <h3 class="about-values__item-title">{{ block.settings.title }}</h3>
+          <p class="about-values__item-text">{{ block.settings.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Values",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What We Stand For" }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Value",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Quality First" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Every piece is crafted with premium fabrics and meticulous attention to detail." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Values",
+      "blocks": [
+        { "type": "value", "settings": { "title": "Quality First", "text": "Premium fabrics and meticulous craftsmanship." } },
+        { "type": "value", "settings": { "title": "Giving Back", "text": "10% of every purchase supports our charity partners." } },
+        { "type": "value", "settings": { "title": "Confidence", "text": "Designed to make you feel powerful and beautiful." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,91 @@
+{%- comment -%}
+  CRO: Email signup popup with intent-based timing.
+  Shows after configurable delay on first visit only (localStorage check in JS).
+{%- endcomment -%}
+
+{% if section.settings.enable_popup %}
+<div class="email-popup" id="EmailPopup" aria-hidden="true" data-delay="{{ section.settings.delay }}">
+  <div class="email-popup__overlay" data-action="close-popup"></div>
+  <div class="email-popup__panel">
+    <button class="email-popup__close" data-action="close-popup" aria-label="Close popup">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    {% if section.settings.image %}
+      <div class="email-popup__image">
+        <img src="{{ section.settings.image | image_url: width: 600 }}" alt="Join our list" loading="lazy">
+      </div>
+    {% endif %}
+    <div class="email-popup__content">
+      <h2 class="email-popup__heading">{{ section.settings.heading }}</h2>
+      <p class="email-popup__text">{{ section.settings.text }}</p>
+      {% form 'customer' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <div class="email-popup__form">
+          <input
+            type="email"
+            name="contact[email]"
+            placeholder="Your email address"
+            required
+            class="email-popup__input"
+            aria-label="Email address"
+          >
+          <button type="submit" class="btn btn--primary">{{ section.settings.button_text }}</button>
+        </div>
+      {% endform %}
+      <p class="email-popup__disclaimer">{{ section.settings.disclaimer }}</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Email Popup",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Enable email popup",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Delay (seconds)",
+      "min": 3,
+      "max": 60,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Popup image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Get 10% Off Your First Order"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Body text",
+      "default": "Sign up for early access to new arrivals, exclusive offers, and styling tips."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Unlock My 10%"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "default": "No spam, ever. Unsubscribe anytime."
+    }
+  ]
+}
+{% endschema %}

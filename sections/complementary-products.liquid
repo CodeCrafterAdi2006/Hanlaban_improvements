@@ -1,0 +1,76 @@
+{%- comment -%}
+  FREQUENTLY PURCHASED (v2) — "Others Frequently Purchased" rail.
+  Note: schema name must stay under 25 chars (Shopify limit); the visible
+  heading below still reads "Others Frequently Purchased".
+  Complementary recommendation intent with guaranteed real-product fallback:
+  complementary recs -> Best Sellers. Never renders placeholder cards.
+{%- endcomment -%}
+
+{%- assign fallback_collection = collections['best-sellers'] -%}
+
+<section
+  class="freq-purchased"
+  data-section-id="{{ section.id }}"
+  data-recs-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&intent=complementary&limit={{ section.settings.limit }}"
+>
+  <div class="container">
+    <div class="section-header section-header--{{ section.settings.alignment }}">
+      {% if section.settings.eyebrow != blank %}
+        <p class="section-header__eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+    </div>
+
+    <div class="product-grid product-grid--{{ section.settings.columns }}" data-recs-grid>
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        {%- for rec in recommendations.products limit: section.settings.limit -%}
+          {% render 'product-card', product: rec %}
+        {%- endfor -%}
+      {%- elsif fallback_collection != blank and fallback_collection.products_count > 0 -%}
+        {%- assign shown = 0 -%}
+        {%- for rec in fallback_collection.products -%}
+          {%- if rec.id != product.id and shown < section.settings.limit -%}
+            {% render 'product-card', product: rec %}
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <style>.freq-purchased[data-section-id="{{ section.id }}"] { display: none; }</style>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var section = document.querySelector('.freq-purchased[data-section-id="{{ section.id }}"]');
+    if (!section) return;
+    fetch(section.getAttribute('data-recs-url'))
+      .then(function (res) { return res.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var fresh = doc.querySelector('[data-recs-grid]');
+        var current = section.querySelector('[data-recs-grid]');
+        if (fresh && current && fresh.querySelector('.product-card')) {
+          current.replaceWith(fresh);
+          document.dispatchEvent(new CustomEvent('cards:rendered', { detail: { root: section } }));
+        }
+      })
+      .catch(function () { /* keep fallback */ });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Frequently Purchased",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Complete the look" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Others Frequently Purchased" },
+    { "type": "select", "id": "alignment", "label": "Header alignment", "options": [{ "value": "center", "label": "Center" }, { "value": "between", "label": "Left" }], "default": "center" },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ],
+  "presets": [{ "name": "Frequently Purchased" }]
+}
+{% endschema %}

@@ -1,0 +1,191 @@
+{%- comment -%}
+  CRO Product Page:
+  - Review summary directly below title/price
+  - Compact opener + benefit bullets
+  - Reassurance row (shipping, returns, secure checkout)
+  - Clean color swatches
+  - Fit guidance, fabric callouts, styling suggestions
+  - Structured accordion for details
+{%- endcomment -%}
+
+<section class="product-page">
+  <div class="container product-page__inner">
+    <!-- Gallery -->
+    <div class="product-gallery">
+      <div class="product-gallery__main">
+        {% for image in product.images %}
+          <div class="product-gallery__slide{% if forloop.first %} product-gallery__slide--active{% endif %}" data-index="{{ forloop.index0 }}">
+            <img
+              src="{{ image | image_url: width: 900 }}"
+              alt="{{ image.alt | default: product.title | escape }}"
+              width="900"
+              height="1200"
+              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+            >
+          </div>
+        {% endfor %}
+      </div>
+      {% if product.images.size > 1 %}
+      <div class="product-gallery__thumbs">
+        {% for image in product.images %}
+          <button
+            class="product-gallery__thumb{% if forloop.first %} product-gallery__thumb--active{% endif %}"
+            data-index="{{ forloop.index0 }}"
+            aria-label="View image {{ forloop.index }}"
+          >
+            <img src="{{ image | image_url: width: 120 }}" alt="" width="60" height="80" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+      <!-- Breadcrumb -->
+      <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        {% if product.collections.size > 0 %}
+          <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>
+          <span>/</span>
+        {% endif %}
+        <span>{{ product.title }}</span>
+      </nav>
+
+      <h1 class="product-info__title">{{ product.title }}</h1>
+
+      <!-- Review summary (CRO: directly below title) -->
+      <div class="product-info__reviews-summary">
+        <div class="stars">
+          {% for i in (1..5) %}<svg width="16" height="16" viewBox="0 0 24 24" fill="{{ settings.color_accent }}" stroke="{{ settings.color_accent }}" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>{% endfor %}
+        </div>
+        <span class="product-info__review-count">{{ settings.review_count }} reviews</span>
+      </div>
+
+      <!-- Price -->
+      <div class="product-info__price">
+        {% assign current_variant = product.selected_or_first_available_variant %}
+        <span class="product-info__price-current">{{ current_variant.price | money }}</span>
+        {% if current_variant.compare_at_price > current_variant.price %}
+          <span class="product-info__price-compare">{{ current_variant.compare_at_price | money }}</span>
+          {% assign saved = current_variant.compare_at_price | minus: current_variant.price %}
+          <span class="product-info__price-save">You save {{ saved | money }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Short description (CRO: compact opener) -->
+      {% if product.metafields.custom.short_description %}
+        <p class="product-info__short-desc">{{ product.metafields.custom.short_description }}</p>
+      {% elsif product.description != blank %}
+        <p class="product-info__short-desc">{{ product.description | strip_html | truncatewords: 25 }}</p>
+      {% endif %}
+
+      <!-- Variant selector form -->
+      {% form 'product', product %}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" id="ProductVariantId">
+
+        {% for option in product.options_with_values %}
+          <div class="product-option">
+            <label class="product-option__label">{{ option.name }}{% if option.name == 'Size' %} <button type="button" class="size-guide-link" data-action="open-size-guide">Size Guide</button>{% endif %}</label>
+            {% if option.name == 'Color' %}
+              <div class="product-option__swatches">
+                {% for value in option.values %}
+                  <label class="color-swatch{% if option.selected_value == value %} color-swatch--active{% endif %}" title="{{ value }}">
+                    <input type="radio" name="options[{{ option.name }}]" value="{{ value }}" {% if option.selected_value == value %}checked{% endif %}>
+                    <span class="color-swatch__dot" style="background-color: {{ value | handleize | replace: '-', '' }};"></span>
+                    <span class="color-swatch__name">{{ value }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="product-option__buttons">
+                {% for value in option.values %}
+                  <label class="option-btn{% if option.selected_value == value %} option-btn--active{% endif %}">
+                    <input type="radio" name="options[{{ option.name }}]" value="{{ value }}" {% if option.selected_value == value %}checked{% endif %}>
+                    <span>{{ value }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <!-- Quantity (replaced by bundle tiers for Bundle Dresses products) -->
+        {%- assign in_bundle = false -%}
+        {%- for c in product.collections -%}
+          {%- if c.handle == 'bundle-dresses' -%}{%- assign in_bundle = true -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+        {% if in_bundle %}
+          <input type="hidden" name="quantity" value="1">
+          {% render 'bundle-tiers', product: product %}
+        {% else %}
+        <div class="product-option">
+          <label class="product-option__label">Quantity</label>
+          <div class="quantity-selector">
+            <button type="button" class="qty-btn" data-action="decrease-product-qty" aria-label="Decrease quantity">−</button>
+            <input type="number" name="quantity" value="1" min="1" max="10" class="qty-input" id="ProductQuantity">
+            <button type="button" class="qty-btn" data-action="increase-product-qty" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Add to Cart -->
+        <button type="submit" class="btn btn--primary btn--full btn--lg product-atc" {% unless current_variant.available %}disabled{% endunless %}>
+          {% if current_variant.available %}
+            Add to Cart — {{ current_variant.price | money }}
+          {% else %}
+            Sold Out
+          {% endif %}
+        </button>
+      {% endform %}
+
+      <!-- Reassurance row (CRO) -->
+      <div class="product-reassurance">
+        <div class="product-reassurance__item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Free shipping over $100</span>
+        </div>
+        <div class="product-reassurance__item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>30-day easy returns</span>
+        </div>
+        <div class="product-reassurance__item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Secure checkout</span>
+        </div>
+      </div>
+
+      <!-- Product details accordion (CRO: clothing-relevant content) -->
+      <div class="product-accordion">
+        {% for block in section.blocks %}
+          <details class="product-accordion__item" {{ block.shopify_attributes }}{% if forloop.first %} open{% endif %}>
+            <summary class="product-accordion__trigger">
+              {{ block.settings.heading }}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="product-accordion__content">
+              {{ block.settings.content }}
+            </div>
+          </details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Main",
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Detail Tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Fit & Fabric" },
+        { "type": "richtext", "id": "content", "label": "Content" }
+      ]
+    }
+  ]
+}
+{% endschema %}

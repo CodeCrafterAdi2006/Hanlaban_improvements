@@ -1,0 +1,144 @@
+{% layout none %}
+
+{% assign current_variant = product.selected_or_first_available_variant %}
+{% assign compare_price = current_variant.compare_at_price %}
+{% assign price = current_variant.price %}
+{% assign on_sale = false %}
+{% if compare_price > price %}
+  {% assign on_sale = true %}
+  {% assign discount_pct = compare_price | minus: price | times: 100 | divided_by: compare_price %}
+{% endif %}
+
+{%- assign size_option = nil -%}
+{%- assign size_index = 0 -%}
+{%- assign color_option = nil -%}
+{%- assign color_index = 0 -%}
+{%- for opt in product.options_with_values -%}
+  {%- assign opt_name = opt.name | downcase -%}
+  {%- if opt_name contains 'size' -%}
+    {%- assign size_option = opt -%}
+    {%- assign size_index = opt.position | minus: 1 -%}
+  {%- elsif opt_name == 'color' or opt_name == 'colour' -%}
+    {%- assign color_option = opt -%}
+    {%- assign color_index = opt.position | minus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div class="quick-view__grid" data-product-handle="{{ product.handle }}">
+  <!-- Left Column: Gallery Carousel -->
+  <div class="quick-view__image-gallery">
+    <div class="quick-view__gallery-main">
+      {%- if product.featured_image -%}
+        <img
+          src="{{ product.featured_image | image_url: width: 600 }}"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          class="quick-view__main-img"
+          data-qv-featured-image
+          loading="eager"
+          width="300"
+          height="400"
+        >
+      {%- else -%}
+        <div class="product-card__placeholder">{{ 'product-1' | placeholder_svg_tag }}</div>
+      {%- endif -%}
+    </div>
+    
+    {% if product.images.size > 1 %}
+      <div class="quick-view__gallery-thumbs">
+        {% for image in product.images limit: 5 %}
+          <button type="button" 
+            class="quick-view__gallery-thumb{% if forloop.first %} is-active{% endif %}" 
+            data-qv-thumb-index="{{ forloop.index0 }}"
+            data-qv-thumb-url="{{ image | image_url: width: 600 }}"
+          >
+            <img src="{{ image | image_url: width: 100, height: 133, crop: 'center' }}" alt="" loading="lazy" width="50" height="66">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Column: Info & Form -->
+  <div class="quick-view__info">
+    <h2 class="product-info__title">{{ product.title }}</h2>
+    
+    <!-- Reviews Summary -->
+    <div class="product-info__reviews-summary">
+      <div class="stars">
+        {% for i in (1..5) %}<svg width="14" height="14" viewBox="0 0 24 24" fill="{{ settings.color_accent }}" stroke="{{ settings.color_accent }}" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>{% endfor %}
+      </div>
+      <span class="product-info__review-count">{{ settings.review_count }} reviews</span>
+    </div>
+
+    <!-- Price -->
+    <div class="product-info__price" data-qv-price-container>
+      <span class="product-info__price-current" data-qv-price>{{ current_variant.price | money }}</span>
+      {% if compare_price > price %}
+        <span class="product-info__price-compare" data-qv-compare-price>{{ compare_price | money }}</span>
+      {% endif %}
+    </div>
+
+    <!-- Form -->
+    <form class="quick-view__form" data-qv-variants-json='[{% for v in product.variants %}{"id":{{ v.id }},"price":{{ v.price }},"compare_at_price":{{ v.compare_at_price | default: 0 }},"available":{% if v.available %}true{% else %}false{% endif %},"options":{{ v.options | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]'>
+      <input type="hidden" name="id" value="{{ current_variant.id }}" data-qv-variant-input>
+      
+      {% for option in product.options_with_values %}
+        <div class="product-option" data-qv-option-index="{{ forloop.index0 }}">
+          <label class="product-option__label">{{ option.name }}</label>
+          
+          {% if option.name == 'Color' or option.name == 'Colour' %}
+            <div class="product-option__swatches">
+              {% for value in option.values %}
+                {%- assign opt_index = option.position | minus: 1 -%}
+                {%- assign match_variant = nil -%}
+                {%- for v in product.variants -%}
+                  {%- if v.options[opt_index] == value -%}
+                    {%- assign match_variant = v -%}{%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if match_variant.image -%}
+                  {%- assign sw_img = match_variant.image | image_url: width: 600 -%}
+                {%- else -%}
+                  {%- assign sw_img = product.featured_image | image_url: width: 600 -%}{%- endif -%}
+                
+                <label class="color-swatch{% if option.selected_value == value %} color-swatch--active{% endif %}" title="{{ value }}">
+                  <input type="radio" name="qv-options[{{ option.name }}]" value="{{ value }}" data-qv-option-input {% if option.selected_value == value %}checked{% endif %}>
+                  <span class="color-swatch__dot product-card__swatch" title="{{ value }}" data-image="{{ sw_img }}"></span>
+                  <span class="color-swatch__name">{{ value }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="product-option__buttons">
+              {% for value in option.values %}
+                <label class="option-btn{% if option.selected_value == value %} option-btn--active{% endif %}">
+                  <input type="radio" name="qv-options[{{ option.name }}]" value="{{ value }}" data-qv-option-input {% if option.selected_value == value %}checked{% endif %}>
+                  <span>{{ value }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="product-option">
+        <label class="product-option__label">Quantity</label>
+        <div class="quantity-selector">
+          <button type="button" class="qty-btn" data-qv-action="decrease">−</button>
+          <input type="number" name="quantity" value="1" min="1" max="10" class="qty-input" data-qv-qty-input>
+          <button type="button" class="qty-btn" data-qv-action="increase">+</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full btn--lg product-atc" data-qv-atc {% unless current_variant.available %}disabled{% endunless %}>
+        {% if current_variant.available %}
+          Add to Cart — {{ current_variant.price | money }}
+        {% else %}
+          Sold Out
+        {% endif %}
+      </button>
+    </form>
+
+    <a href="{{ product.url }}" class="quick-view__full-link">View Full Details →</a>
+  </div>
+</div>

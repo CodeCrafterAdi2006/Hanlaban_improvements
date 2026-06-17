@@ -1,0 +1,36 @@
+<section class="customer-account">
+  <div class="container">
+    <a href="/account" class="back-link">&larr; Back to Account</a>
+    <h1 class="customer-account__title">Order {{ order.name }}</h1>
+    <p class="customer-account__date">Placed on {{ order.created_at | date: '%B %d, %Y' }}</p>
+
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line_item in order.line_items %}
+          <tr>
+            <td>
+              <a href="{{ line_item.product.url }}">{{ line_item.title }}</a>
+            </td>
+            <td>{{ line_item.quantity }}</td>
+            <td>{{ line_item.final_line_price | money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="order-summary">
+      <p><strong>Subtotal:</strong> {{ order.subtotal_price | money }}</p>
+      {% for shipping_method in order.shipping_methods %}
+        <p><strong>Shipping ({{ shipping_method.title }}):</strong> {{ shipping_method.price | money }}</p>
+      {% endfor %}
+      <p><strong>Total:</strong> {{ order.total_price | money }}</p>
+    </div>
+  </div>
+</section>

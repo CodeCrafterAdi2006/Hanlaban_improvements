@@ -1,0 +1,60 @@
+<section class="testimonials">
+  <div class="container">
+    <div class="section-header section-header--center">
+      <p class="section-header__eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+    </div>
+
+    <div class="testimonials__grid">
+      {% for block in section.blocks %}
+        <div class="testimonial-card" {{ block.shopify_attributes }}>
+          <div class="stars stars--small">
+            {% for i in (1..5) %}<svg width="14" height="14" viewBox="0 0 24 24" fill="{{ settings.color_accent }}" stroke="{{ settings.color_accent }}" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>{% endfor %}
+          </div>
+          <p class="testimonial-card__text">"{{ block.settings.text }}"</p>
+          <p class="testimonial-card__author">{{ block.settings.author }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Real Reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Our Customers Say"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "text", "label": "Review text", "default": "I wore this to a rooftop party and felt unstoppable. The way it moves with you? Unreal." },
+        { "type": "text", "id": "author", "label": "Author name", "default": "Maya R." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        { "type": "testimonial", "settings": { "text": "I wore this to a rooftop party and felt unstoppable. The way it moves with you? Unreal.", "author": "Maya R." } },
+        { "type": "testimonial", "settings": { "text": "The champagne color is absolutely stunning in person. I felt romantic and confident.", "author": "Jessica L." } },
+        { "type": "testimonial", "settings": { "text": "Wasn't sure it would fit my body type, but it hugs and flows in all the right ways!", "author": "Sophia K." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

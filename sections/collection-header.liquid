@@ -1,0 +1,43 @@
+{%- comment -%}
+  CRO: Collection page header with bundle strip above the grid.
+  "Buy 2 pieces, save 15%. Buy 3, save 20%. Discount applied at checkout."
+{%- endcomment -%}
+
+<section class="collection-header">
+  <div class="container">
+    <!-- Bundle strip (CRO follow-up) -->
+    {% if section.settings.show_bundle_strip %}
+    <div class="collection-bundle-strip">
+      <p>{{ section.settings.bundle_strip_text }}</p>
+    </div>
+    {% endif %}
+
+    <div class="collection-header__inner">
+      <h1 class="collection-header__title">{{ collection.title }}</h1>
+      {% if collection.description != blank %}
+        <p class="collection-header__desc">{{ collection.description }}</p>
+      {% endif %}
+      <p class="collection-header__count">{{ collection.products_count }} products</p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Header",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_bundle_strip",
+      "label": "Show bundle discount strip",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bundle_strip_text",
+      "label": "Bundle strip text",
+      "default": "Buy 2 pieces, save 15%. Buy 3, save 20%. Discount applied at checkout."
+    }
+  ]
+}
+{% endschema %}

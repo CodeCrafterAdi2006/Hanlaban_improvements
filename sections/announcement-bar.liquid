@@ -1,0 +1,29 @@
+{% if section.settings.show_announcement %}
+<div class="announcement-bar" style="background-color: {{ settings.color_primary }}; color: {{ settings.color_background }};">
+  <div class="container">
+    <p class="announcement-bar__text">
+      {{ section.settings.text }}
+    </p>
+  </div>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show announcement bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement text",
+      "default": "FREE SHIPPING ON ORDERS OVER $100  |  30-DAY EASY RETURNS  |  10% GOES TO CHARITY"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,64 @@
+{%- comment -%}
+  RECOMMENDED FOR YOU (v3)
+  Randomized products of the SAME TYPE as the current product:
+  bags -> random bags, jackets -> random jackets, dresses -> random dresses.
+  Falls back to Best Sellers if no type collection matches.
+  Excludes the current product and any "(Sale)" upsell duplicates.
+{%- endcomment -%}
+
+{%- assign source = nil -%}
+{%- for c in product.collections -%}
+  {%- if c.handle == 'bags' or c.handle == 'jackets' or c.handle == 'dresses' -%}
+    {%- assign source = c -%}
+    {%- if c.handle != 'dresses' -%}{%- break -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if source == nil or source.products_count < 3 -%}
+  {%- assign source = collections['best-sellers'] -%}
+{%- endif -%}
+
+{%- assign pool = source.products | sample: 12 -%}
+
+<section class="recommended-for-you" data-section-id="{{ section.id }}">
+  <div class="container">
+    <div class="section-header section-header--{{ section.settings.alignment }}">
+      {% if section.settings.eyebrow != blank %}
+        <p class="section-header__eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+    </div>
+
+    <div class="product-grid product-grid--{{ section.settings.columns }}">
+      {%- assign shown = 0 -%}
+      {%- for rec in pool -%}
+        {%- assign lc_title = rec.title | downcase -%}
+        {%- assign is_sale_dupe = false -%}
+        {%- if lc_title contains '(sale' -%}{%- assign is_sale_dupe = true -%}{%- endif -%}
+        {%- if rec.id != product.id and rec.available and shown < section.settings.limit and is_sale_dupe == false -%}
+          {% render 'product-card', product: rec %}
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if shown == 0 -%}
+        {%- for rec in collections['best-sellers'].products limit: section.settings.limit -%}
+          {%- if rec.id != product.id -%}{% render 'product-card', product: rec %}{%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Recommended For You",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Picked for you" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recommended For You" },
+    { "type": "select", "id": "alignment", "label": "Header alignment", "options": [{ "value": "center", "label": "Center" }, { "value": "between", "label": "Left" }], "default": "between" },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ],
+  "presets": [{ "name": "Recommended For You" }]
+}
+{% endschema %}

@@ -1,0 +1,6 @@
+{%- comment -%}
+  Renders a single product card in isolation.
+  Used by the "Recommended For You" rail via /products/<handle>?view=card
+  so recently-viewed items can be hydrated client-side without a full page.
+{%- endcomment -%}
+{% render 'product-card', product: product %}

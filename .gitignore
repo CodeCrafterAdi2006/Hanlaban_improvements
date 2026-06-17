@@ -1,0 +1,11 @@
+# Exclude sensitive merchant configurations and block contents
+config/settings_data.json
+
+# Shopify CLI configuration, logs and lock files
+.shopify/
+.shopify-cli/
+*.log
+
+# OS system files
+.DS_Store
+Thumbs.db

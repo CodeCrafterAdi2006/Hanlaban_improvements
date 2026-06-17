@@ -1,0 +1,16 @@
+{%- comment -%}
+  BUNDLE SLOT — one row of option selects for the bundle table.
+  Renders a select for every product option except the default Title.
+{%- endcomment -%}
+<span class="bundle-slot" data-slot="{{ index }}">
+  <span class="bundle-slot__num">#{{ index }}</span>
+  {%- for option in product.options_with_values -%}
+    {%- unless option.name == 'Title' -%}
+      <select data-slot-option="{{ option.name | escape }}" aria-label="Item {{ index }} {{ option.name | escape }}">
+        {%- for value in option.values -%}
+          <option value="{{ value | escape }}">{{ value }}</option>
+        {%- endfor -%}
+      </select>
+    {%- endunless -%}
+  {%- endfor -%}
+</span>

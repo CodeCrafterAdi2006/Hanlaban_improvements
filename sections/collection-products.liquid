@@ -1,0 +1,88 @@
+<section class="collection-products">
+  <div class="container">
+    <!-- Sort & Filter bar -->
+    <div class="collection-toolbar">
+      <div class="collection-toolbar__filters">
+        {% for filter in collection.filters %}
+          {% if filter.type == 'list' %}
+            <details class="filter-dropdown">
+              <summary class="filter-dropdown__trigger">{{ filter.label }}</summary>
+              <div class="filter-dropdown__panel">
+                {% for value in filter.values %}
+                  <label class="filter-option">
+                    <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %}>
+                    <span>{{ value.label }} ({{ value.count }})</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="collection-toolbar__sort">
+        <label for="SortBy" class="visually-hidden">Sort by</label>
+        <select id="SortBy" class="sort-select" data-action="sort-collection">
+          {% for option in collection.sort_options %}
+            <option value="{{ option.value }}" {% if collection.sort_by == option.value %}selected{% endif %}>{{ option.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {% paginate collection.products by section.settings.per_page %}
+      <!-- Product grid -->
+      <div class="product-grid product-grid--{{ section.settings.columns }}">
+        {% for product in collection.products %}
+          {% render 'product-card', product: product, show_quick_view: true, show_atc: true %}
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if paginate.pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+          {% if paginate.previous %}
+            <a href="{{ paginate.previous.url }}" class="pagination__link pagination__link--prev">&larr; Previous</a>
+          {% endif %}
+          {% for part in paginate.parts %}
+            {% if part.is_link %}
+              <a href="{{ part.url }}" class="pagination__link">{{ part.title }}</a>
+            {% elsif part.title == paginate.current_page %}
+              <span class="pagination__link pagination__link--current">{{ part.title }}</span>
+            {% else %}
+              <span class="pagination__link">{{ part.title }}</span>
+            {% endif %}
+          {% endfor %}
+          {% if paginate.next %}
+            <a href="{{ paginate.next.url }}" class="pagination__link pagination__link--next">Next &rarr;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Products",
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 16
+    }
+  ]
+}
+{% endschema %}

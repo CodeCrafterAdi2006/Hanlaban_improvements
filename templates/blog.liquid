@@ -1,0 +1,21 @@
+<section class="blog-page">
+  <div class="container">
+    <h1 class="page-content__title">{{ blog.title }}</h1>
+    <div class="blog-grid">
+      {% for article in blog.articles %}
+        <article class="blog-card">
+          {% if article.image %}
+            <a href="{{ article.url }}" class="blog-card__image">
+              <img src="{{ article.image | image_url: width: 600 }}" alt="{{ article.title | escape }}" loading="lazy">
+            </a>
+          {% endif %}
+          <div class="blog-card__content">
+            <time class="blog-card__date">{{ article.published_at | date: '%B %d, %Y' }}</time>
+            <h2 class="blog-card__title"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+            <p class="blog-card__excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 20 }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

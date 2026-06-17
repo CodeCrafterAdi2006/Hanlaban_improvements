@@ -1,0 +1,111 @@
+{%- comment -%}
+  CRO: Cart drawer with free-shipping progress bar and bundle-tier messaging.
+  Bundle logic: 1 item = full price, 2 items = 15% off, 3+ items = 20% off.
+{%- endcomment -%}
+
+<div class="cart-drawer" id="CartDrawer" aria-hidden="true">
+  <div class="cart-drawer__overlay" data-action="close-cart"></div>
+  <div class="cart-drawer__panel">
+    <!-- Header -->
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title">Cart <span data-cart-count>{{ cart.item_count }}</span></h2>
+      <button class="cart-drawer__close" data-action="close-cart" aria-label="Close cart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress -->
+    <div class="cart-drawer__progress">
+      {% assign threshold = settings.free_shipping_threshold | times: 100 %}
+      {% assign cart_total = cart.total_price %}
+      {% assign remaining = threshold | minus: cart_total %}
+      {% if remaining > 0 %}
+        {% assign progress_pct = cart_total | times: 100 | divided_by: threshold %}
+        <div class="shipping-progress">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <p>Spend <strong>{{ remaining | money }}</strong> more for <strong>FREE shipping!</strong></p>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar__fill" style="width: {{ progress_pct }}%;"></div>
+        </div>
+      {% else %}
+        <div class="shipping-progress shipping-progress--complete">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <p><strong>You've unlocked FREE shipping!</strong></p>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar__fill progress-bar__fill--complete" style="width: 100%;"></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bundle Progress -->
+    {% if settings.show_bundle_progress %}
+    <div class="cart-drawer__bundle-progress">
+      {% if cart.item_count == 0 %}
+        <p class="bundle-msg">Add items to unlock bundle discounts.</p>
+      {% elsif cart.item_count == 1 %}
+        <p class="bundle-msg">Add 1 more piece to unlock <strong>15% off</strong>.</p>
+      {% elsif cart.item_count == 2 %}
+        <p class="bundle-msg">Add 1 more piece to upgrade to <strong>20% off</strong>.</p>
+      {% else %}
+        <p class="bundle-msg bundle-msg--complete"><strong>20% bundle discount applied.</strong></p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Cart Items -->
+    <div class="cart-drawer__items">
+      {% if cart.item_count == 0 %}
+        <div class="cart-drawer__empty">
+          <p class="cart-drawer__empty-title">Your cart is empty</p>
+          <p class="cart-drawer__empty-text">Add something beautiful to get started.</p>
+          <a href="/collections/all" class="btn btn--primary" data-action="close-cart">Continue Shopping</a>
+        </div>
+      {% else %}
+        {% for item in cart.items %}
+          <div class="cart-item" data-line="{{ forloop.index }}">
+            <a href="{{ item.url }}" class="cart-item__image">
+              <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="100" loading="lazy">
+            </a>
+            <div class="cart-item__details">
+              <h3 class="cart-item__title"><a href="{{ item.url }}">{{ item.product.title }}</a></h3>
+              {% unless item.variant.title == 'Default Title' %}
+                <p class="cart-item__variant">{{ item.variant.title }}</p>
+              {% endunless %}
+              <p class="cart-item__price">{{ item.final_price | money }}</p>
+              <div class="cart-item__quantity">
+                <button class="qty-btn" data-action="decrease-qty" data-line="{{ forloop.index }}" aria-label="Decrease quantity">−</button>
+                <span class="qty-value">{{ item.quantity }}</span>
+                <button class="qty-btn" data-action="increase-qty" data-line="{{ forloop.index }}" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button class="cart-item__remove" data-action="remove-item" data-line="{{ forloop.index }}" aria-label="Remove {{ item.title }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Cart Footer -->
+    {% if cart.item_count > 0 %}
+    <div class="cart-drawer__footer">
+      <p class="cart-drawer__charity">10% of every purchase supports our charity partners</p>
+      <div class="cart-drawer__subtotal">
+        <span>Subtotal</span>
+        <span class="cart-drawer__total-price">{{ cart.total_price | money }}</span>
+      </div>
+      <a href="/checkout" class="btn btn--primary btn--full">Checkout — {{ cart.total_price | money }}</a>
+      <button class="cart-drawer__continue" data-action="close-cart">Continue Shopping</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart Drawer",
+  "settings": []
+}
+{% endschema %}

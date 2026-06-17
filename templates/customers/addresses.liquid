@@ -1,0 +1,21 @@
+<section class="customer-auth">
+  <div class="container">
+    <h1 class="customer-auth__title">My Addresses</h1>
+    {% for address in customer.addresses %}
+      <div class="address-card">
+        <p>{{ address | format_address }}</p>
+        {% if address == customer.default_address %}
+          <span class="address-card__badge">Default</span>
+        {% endif %}
+        <div class="address-card__actions">
+          <a href="/account/addresses/{{ address.id }}/edit" class="btn btn--outline btn--sm">Edit</a>
+          {% form 'customer_address', address %}
+            <input type="hidden" name="_method" value="delete">
+            <button type="submit" class="btn btn--outline btn--sm">Delete</button>
+          {% endform %}
+        </div>
+      </div>
+    {% endfor %}
+    <a href="/account/addresses/new" class="btn btn--primary">Add New Address</a>
+  </div>
+</section>

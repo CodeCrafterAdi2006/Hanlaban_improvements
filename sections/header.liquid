@@ -1,0 +1,264 @@
+<header class="site-header" id="SiteHeader">
+  <div class="container site-header__inner">
+    <!-- Mobile menu toggle -->
+    <button class="site-header__menu-toggle" aria-label="Open navigation" data-action="open-mobile-menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <a href="/" class="site-header__logo">
+      {% if section.settings.logo %}
+        <img src="{{ section.settings.logo | image_url: width: 200 }}" alt="{{ shop.name }}" class="site-header__logo-img">
+      {% else %}
+        <span class="site-header__logo-text">{{ shop.name | upcase }}</span>
+      {% endif %}
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="site-header__nav" aria-label="Main navigation">
+      {% for link in linklists[section.settings.menu].links %}
+        {%- assign is_mega = false -%}
+        {%- assign mega_block = nil -%}
+        {%- assign link_title_down = link.title | downcase | strip -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'mega_menu' -%}
+            {%- assign block_title_down = block.settings.menu_item_title | downcase | strip -%}
+            {%- if block_title_down == link_title_down -%}
+              {%- assign is_mega = true -%}
+              {%- assign mega_block = block -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {% if is_mega %}
+          <div class="nav-dropdown nav-dropdown--mega">
+            <a href="{{ link.url }}" class="nav-link nav-link--has-dropdown">
+              {{ link.title }}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </a>
+            <div class="nav-dropdown__panel nav-dropdown__panel--mega">
+              <div class="mega-menu-grid">
+                {% for i in (1..4) %}
+                  {%- assign coll_key = 'collection_' | append: i -%}
+                  {%- assign img_key = 'image_' | append: i -%}
+                  {%- assign lbl_key = 'label_' | append: i -%}
+                  {%- assign coll_id = mega_block.settings[coll_key] -%}
+                  {%- assign coll = collections[coll_id] -%}
+                  {%- if coll != blank -%}
+                    {%- assign title = mega_block.settings[lbl_key] | default: coll.title -%}
+                    {%- assign img = mega_block.settings[img_key] | default: coll.featured_image -%}
+                    <a href="{{ coll.url }}" class="mega-menu-item">
+                      <div class="mega-menu-item__image-wrap">
+                        {%- if img != blank -%}
+                          <img src="{{ img | image_url: width: 350, height: 450, crop: 'center' }}" alt="{{ title | escape }}" loading="lazy" width="175" height="225">
+                        {%- else -%}
+                          {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {%- endif -%}
+                      </div>
+                      <span class="mega-menu-item__title">{{ title }}</span>
+                    </a>
+                  {%- endif -%}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% elsif link.links.size > 0 %}
+          <div class="nav-dropdown">
+            <a href="{{ link.url }}" class="nav-link nav-link--has-dropdown">
+              {{ link.title }}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </a>
+            <div class="nav-dropdown__panel">
+              {% for child_link in link.links %}
+                <a href="{{ child_link.url }}" class="nav-dropdown__link">{{ child_link.title }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ link.url }}" class="nav-link">{{ link.title }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <!-- Header actions -->
+    <div class="site-header__actions">
+      <button class="header-icon" aria-label="Search" data-action="open-search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+      <a href="/account" class="header-icon" aria-label="Account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </a>
+      <button class="header-icon header-icon--cart" aria-label="Open cart" data-action="open-cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-count" data-cart-count>{{ cart.item_count }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="MobileNav" aria-hidden="true">
+    <div class="mobile-nav__header">
+      <span class="mobile-nav__title">Menu</span>
+      <button class="mobile-nav__close" aria-label="Close menu" data-action="close-mobile-menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="mobile-nav__links">
+      {% for link in linklists[section.settings.menu].links %}
+        {%- assign is_mega = false -%}
+        {%- assign mega_block = nil -%}
+        {%- assign link_title_down = link.title | downcase | strip -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'mega_menu' -%}
+            {%- assign block_title_down = block.settings.menu_item_title | downcase | strip -%}
+            {%- if block_title_down == link_title_down -%}
+              {%- assign is_mega = true -%}
+              {%- assign mega_block = block -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {% if is_mega %}
+          <details class="mobile-nav__accordion">
+            <summary class="mobile-nav__link mobile-nav__link--has-accordion">
+              <span>{{ link.title }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mobile-nav__accordion-content">
+              {% for i in (1..4) %}
+                {%- assign coll_key = 'collection_' | append: i -%}
+                {%- assign lbl_key = 'label_' | append: i -%}
+                {%- assign coll_id = mega_block.settings[coll_key] -%}
+                {%- assign coll = collections[coll_id] -%}
+                {%- if coll != blank -%}
+                  {%- assign title = mega_block.settings[lbl_key] | default: coll.title -%}
+                  <a href="{{ coll.url }}" class="mobile-nav__link mobile-nav__link--child">{{ title }}</a>
+                {%- endif -%}
+              {% endfor %}
+            </div>
+          </details>
+        {% elsif link.links.size > 0 %}
+          <details class="mobile-nav__accordion">
+            <summary class="mobile-nav__link mobile-nav__link--has-accordion">
+              <span>{{ link.title }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="mobile-nav__accordion-content">
+              {% for child_link in link.links %}
+                <a href="{{ child_link.url }}" class="mobile-nav__link mobile-nav__link--child">{{ child_link.title }}</a>
+              {% endfor %}
+            </div>
+          </details>
+        {% else %}
+          <a href="{{ link.url }}" class="mobile-nav__link">{{ link.title }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="mobile-nav__overlay" data-action="close-mobile-menu"></div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "Mega Menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item_title",
+          "label": "Menu Item Title",
+          "info": "Enter the exact title of the navigation link that triggers this mega menu (e.g. 'Dresses')."
+        },
+        {
+          "type": "collection",
+          "id": "collection_1",
+          "label": "Collection 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Custom Image 1"
+        },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "Custom Label 1"
+        },
+        {
+          "type": "collection",
+          "id": "collection_2",
+          "label": "Collection 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Custom Image 2"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Custom Label 2"
+        },
+        {
+          "type": "collection",
+          "id": "collection_3",
+          "label": "Collection 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Custom Image 3"
+        },
+        {
+          "type": "text",
+          "id": "label_3",
+          "label": "Custom Label 3"
+        },
+        {
+          "type": "collection",
+          "id": "collection_4",
+          "label": "Collection 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "Custom Image 4"
+        },
+        {
+          "type": "text",
+          "id": "label_4",
+          "label": "Custom Label 4"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

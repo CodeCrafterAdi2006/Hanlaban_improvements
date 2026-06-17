@@ -1,0 +1,183 @@
+{%- comment -%}
+  PRODUCT CARD — v2.2
+  New in v2.2:
+  • Color swatches are clickable buttons: tapping one swaps the card image to
+    that color's variant image and points the card links at that variant.
+  • Swatch hexes painted by theme-fixes.js color map.
+  Retained: desktop hover scroller + inline size picker + AJAX ATC.
+{%- endcomment -%}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign compare_price = current_variant.compare_at_price -%}
+{%- assign price = current_variant.price -%}
+{%- assign on_sale = false -%}
+{%- if compare_price > price -%}
+  {%- assign on_sale = true -%}
+  {%- assign discount_pct = compare_price | minus: price | times: 100 | divided_by: compare_price -%}
+{%- endif -%}
+
+{%- assign size_option = nil -%}
+{%- assign size_index = 0 -%}
+{%- assign color_option = nil -%}
+{%- assign color_index = 0 -%}
+{%- for opt in product.options_with_values -%}
+  {%- assign opt_name = opt.name | downcase -%}
+  {%- if opt_name contains 'size' -%}
+    {%- assign size_option = opt -%}
+    {%- assign size_index = opt.position | minus: 1 -%}
+  {%- elsif opt_name == 'color' or opt_name == 'colour' -%}
+    {%- assign color_option = opt -%}
+    {%- assign color_index = opt.position | minus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div class="product-card" data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}">
+  <div class="product-card__media">
+    <a href="{{ product.url }}" class="product-card__image-link" aria-label="{{ product.title | escape }}">
+      <div class="product-card__image-wrap">
+        {%- if product.featured_image -%}
+          <img
+            src="{{ product.featured_image | image_url: width: 600 }}"
+            alt="{{ product.featured_image.alt | default: product.title | escape }}"
+            class="product-card__image product-card__image--primary"
+            loading="lazy" width="600" height="800"
+          >
+          {%- if product.images.size > 1 -%}
+            <img
+              src="{{ product.images[1] | image_url: width: 600 }}"
+              alt="{{ product.images[1].alt | default: product.title | escape }}"
+              class="product-card__image product-card__image--hover"
+              loading="lazy" width="600" height="800"
+            >
+          {%- endif -%}
+        {%- else -%}
+          <div class="product-card__placeholder">{{ 'product-1' | placeholder_svg_tag }}</div>
+        {%- endif -%}
+
+        {%- if product.available == false -%}
+          <span class="product-card__badge product-card__badge--soldout">Sold Out</span>
+        {%- elsif on_sale -%}
+          <span class="product-card__badge product-card__badge--sale">-{{ discount_pct }}%</span>
+        {%- elsif product.tags contains 'new' -%}
+          <span class="product-card__badge product-card__badge--new">New</span>
+        {%- endif -%}
+
+        {%- if product.available -%}
+          <div class="product-card__buttons-overlay">
+            <button type="button" class="product-card__overlay-btn product-card__overlay-btn--quick-shop" data-action="quick-shop" data-product-handle="{{ product.handle }}" aria-label="Quick Shop">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span>Quick Shop</span>
+            </button>
+            <button type="button" class="product-card__overlay-btn product-card__overlay-btn--quick-view" data-action="quick-view" data-product-handle="{{ product.handle }}" aria-label="Quick View">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Quick View</span>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    </a>
+
+    {%- if product.images.size > 1 and product.available -%}
+      <div class="product-card__scroller" aria-hidden="true">
+        <div class="product-card__scroller-track" data-scroller-track>
+          {%- for image in product.images limit: 8 -%}
+            <div class="product-card__scroller-slide">
+              <img src="{{ image | image_url: width: 600 }}" alt="{{ image.alt | default: product.title | escape }}" loading="lazy" width="600" height="800">
+            </div>
+          {%- endfor -%}
+        </div>
+        <button class="product-card__scroller-arrow product-card__scroller-arrow--prev" data-scroller-prev aria-label="Previous image" tabindex="-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="product-card__scroller-arrow product-card__scroller-arrow--next" data-scroller-next aria-label="Next image" tabindex="-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="product-card__scroller-dots" data-scroller-dots>
+          {%- for image in product.images limit: 8 -%}
+            <span class="product-card__scroller-dot{% if forloop.first %} is-active{% endif %}" data-scroller-dot="{{ forloop.index0 }}"></span>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if product.available -%}
+      <div class="product-card__hover-buy" data-hover-buy>
+        {%- if product.variants.size == 1 -%}
+          <form action="/cart/add" method="post" data-card-atc-form>
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+            <button type="submit" class="product-card__atc" data-card-atc>Add to Cart</button>
+          </form>
+        {%- elsif size_option -%}
+          <div class="product-card__sizes" role="group" aria-label="Select size">
+            {%- for value in size_option.values -%}
+              {%- assign match_variant = nil -%}
+              {%- for v in product.variants -%}
+                {%- assign v_opt = v.options[size_index] -%}
+                {%- if v_opt == value -%}
+                  {%- assign match_variant = v -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if match_variant -%}
+              <button type="button"
+                class="product-card__size{% unless match_variant.available %} product-card__size--soldout{% endunless %}"
+                data-card-size data-variant-id="{{ match_variant.id }}"
+                {% unless match_variant.available %}disabled aria-disabled="true"{% endunless %}
+              >{{ value }}</button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <form action="/cart/add" method="post" data-card-atc-form>
+            <input type="hidden" name="id" value="" data-card-variant-input>
+            <button type="submit" class="product-card__atc" data-card-atc disabled>Select a size</button>
+          </form>
+        {%- else -%}
+          <a href="{{ product.url }}" class="product-card__atc product-card__atc--link">Choose Options</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__info">
+    <h3 class="product-card__title"><a href="{{ product.url }}" data-card-title-link>{{ product.title }}</a></h3>
+    <div class="product-card__price">
+      <span class="product-card__price-current">{{ price | money }}</span>
+      {%- if on_sale -%}
+        <span class="product-card__price-compare">{{ compare_price | money }}</span>
+        <span class="product-card__price-save">-{{ discount_pct }}%</span>
+      {%- endif -%}
+    </div>
+    {%- if color_option -%}
+      <div class="product-card__swatches">
+        {%- for value in color_option.values limit: 4 -%}
+          {%- assign sw_variant = nil -%}
+          {%- for v in product.variants -%}
+            {%- assign v_color = v.options[color_index] -%}
+            {%- if v_color == value -%}
+              {%- assign sw_variant = v -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if sw_variant -%}
+            {%- if sw_variant.image -%}
+              {%- assign sw_img = sw_variant.image | image_url: width: 600 -%}
+            {%- else -%}
+              {%- assign sw_img = product.featured_image | image_url: width: 600 -%}
+            {%- endif -%}
+            <button type="button"
+              class="product-card__swatch"
+              title="{{ value | escape }}"
+              aria-label="Color: {{ value | escape }}"
+              data-card-swatch
+              data-image="{{ sw_img }}"
+              data-url="{{ product.url }}?variant={{ sw_variant.id }}"
+            ></button>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if color_option.values.size > 4 -%}
+          <span class="product-card__swatch-more">+{{ color_option.values.size | minus: 4 }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>

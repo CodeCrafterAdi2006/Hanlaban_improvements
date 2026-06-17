@@ -1,0 +1,80 @@
+<footer class="site-footer">
+  <!-- Trust bar -->
+  <div class="footer-trust">
+    <div class="container footer-trust__inner">
+      <div class="footer-trust__item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div>
+          <p class="footer-trust__title">Free Shipping</p>
+          <p class="footer-trust__subtitle">On orders over $100</p>
+        </div>
+      </div>
+      <div class="footer-trust__item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <div>
+          <p class="footer-trust__title">30-Day Returns</p>
+          <p class="footer-trust__subtitle">Hassle-free returns</p>
+        </div>
+      </div>
+      <div class="footer-trust__item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ settings.color_accent }}" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <p class="footer-trust__title">Secure Checkout</p>
+          <p class="footer-trust__subtitle">SSL encrypted payment</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer columns -->
+  <div class="container footer-columns">
+    {% for block in section.blocks %}
+      <div class="footer-column" {{ block.shopify_attributes }}>
+        <h4 class="footer-column__heading">{{ block.settings.heading }}</h4>
+        {% if block.type == 'link_list' %}
+          <ul class="footer-column__links">
+            {% for link in linklists[block.settings.menu].links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% elsif block.type == 'text' %}
+          <div class="footer-column__text">{{ block.settings.text }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <div class="container footer-bottom__inner">
+      <p class="footer-bottom__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</p>
+      <div class="footer-bottom__payments">
+        {{ shop.enabled_payment_types | payment_type_svg_tag }}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "Link List",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "About" },
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

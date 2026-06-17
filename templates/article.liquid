@@ -1,0 +1,17 @@
+<section class="article-page">
+  <div class="container">
+    <a href="{{ blog.url }}" class="back-link">&larr; Back to {{ blog.title }}</a>
+    <article class="article">
+      <header class="article__header">
+        <h1 class="article__title">{{ article.title }}</h1>
+        <time class="article__date">{{ article.published_at | date: '%B %d, %Y' }}</time>
+      </header>
+      {% if article.image %}
+        <img src="{{ article.image | image_url: width: 1200 }}" alt="{{ article.title | escape }}" class="article__image">
+      {% endif %}
+      <div class="article__content page-content__body">
+        {{ article.content }}
+      </div>
+    </article>
+  </div>
+</section>

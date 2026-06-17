@@ -1,0 +1,34 @@
+<section class="customer-auth">
+  <div class="container">
+    <div class="customer-auth__card">
+      <h1 class="customer-auth__title">Create Account</h1>
+      <p class="customer-auth__subtitle">Join Hanlaban for exclusive access to new arrivals, early sales, and order tracking.</p>
+
+      {% form 'create_customer' %}
+        {{ form.errors | default_errors }}
+        <div class="form-field">
+          <label for="FirstName">First Name</label>
+          <input type="text" id="FirstName" name="customer[first_name]" autocomplete="given-name" required class="form-input">
+        </div>
+        <div class="form-field">
+          <label for="LastName">Last Name</label>
+          <input type="text" id="LastName" name="customer[last_name]" autocomplete="family-name" required class="form-input">
+        </div>
+        <div class="form-field">
+          <label for="Email">Email</label>
+          <input type="email" id="Email" name="customer[email]" autocomplete="email" required class="form-input">
+        </div>
+        <div class="form-field">
+          <label for="Password">Password</label>
+          <input type="password" id="Password" name="customer[password]" autocomplete="new-password" required class="form-input">
+        </div>
+        <div class="form-field form-field--actions">
+          <button type="submit" class="btn btn--primary btn--full">Create Account</button>
+        </div>
+        <div class="customer-auth__links">
+          <a href="/account/login">Already have an account? Sign in</a>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>

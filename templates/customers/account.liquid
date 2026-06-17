@@ -1,0 +1,51 @@
+<section class="customer-account">
+  <div class="container">
+    <div class="customer-account__header">
+      <h1 class="customer-account__title">My Account</h1>
+      <a href="/account/logout" class="btn btn--outline btn--sm">Log Out</a>
+    </div>
+
+    <div class="customer-account__grid">
+      <!-- Order history -->
+      <div class="customer-account__orders">
+        <h2 class="customer-account__section-title">Order History</h2>
+        {% if customer.orders.size > 0 %}
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in customer.orders %}
+                <tr>
+                  <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                  <td>{{ order.created_at | date: '%B %d, %Y' }}</td>
+                  <td><span class="order-status">{{ order.fulfillment_status_label }}</span></td>
+                  <td>{{ order.total_price | money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="customer-account__empty">You haven't placed any orders yet.</p>
+          <a href="/collections/all" class="btn btn--primary">Start Shopping</a>
+        {% endif %}
+      </div>
+
+      <!-- Account details -->
+      <div class="customer-account__details">
+        <h2 class="customer-account__section-title">Account Details</h2>
+        <p>{{ customer.name }}</p>
+        <p>{{ customer.email }}</p>
+        {% if customer.default_address %}
+          <p>{{ customer.default_address | format_address }}</p>
+        {% endif %}
+        <a href="/account/addresses" class="btn btn--outline btn--sm">Manage Addresses</a>
+      </div>
+    </div>
+  </div>
+</section>

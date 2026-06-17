@@ -1,0 +1,190 @@
+{%- comment -%}
+  BUNDLE TIERS (inline) — replaces the quantity selector inside the main
+  product form for Bundle Dresses products. Tier 1 uses the main size/color
+  pickers and submits normally. Tiers 2-4 reveal per-item dropdowns and the
+  main Add to Cart button adds all selected variants in one call. Button
+  label updates to the selected tier's bundle price.
+  Pricing mirrors the live automatic discounts:
+  - Tier 2: Buy 1 Get 1 50% Off  -> 1.5x base
+  - Tier 3: Buy 1 Get 1 75% Off (on 3) -> 2.25x base
+  - Tier 4: Buy 3 Get 1 FREE (two 50% applications) -> 3x base
+{%- endcomment -%}
+
+{%- assign base = product.selected_or_first_available_variant.price -%}
+{%- assign t2 = base | times: 1.5 | round -%}
+{%- assign t2c = base | times: 2 -%}
+{%- assign t3 = base | times: 2.25 | round -%}
+{%- assign t3c = base | times: 3 -%}
+{%- assign t3save = base | times: 0.75 | round -%}
+{%- assign t4 = base | times: 3 -%}
+{%- assign t4c = base | times: 4 -%}
+
+<div class="bundle-offer-v2 bundle-offer-v2--inline" data-bundle-tiers>
+  <p class="bundle-offer-v2__headline">Fall Sale, Going On Now!</p>
+
+  <button type="button" class="bundle-tier-v2 is-selected" data-tier="1" data-price="{{ base }}">
+    <span class="bundle-tier-v2__row">
+      <span class="bundle-tier-v2__label">{{ product.title }}</span>
+      <span class="bundle-tier-v2__prices"><span class="bundle-tier-v2__price">{{ base | money }}</span></span>
+    </span>
+  </button>
+
+  <button type="button" class="bundle-tier-v2" data-tier="2" data-price="{{ t2 }}">
+    <span class="bundle-tier-v2__badge">Mix &amp; Match</span>
+    <span class="bundle-tier-v2__row">
+      <span class="bundle-tier-v2__label">2 Pairs<span class="bundle-tier-v2__benefit">Buy 1 Get 1 50% Off</span></span>
+      <span class="bundle-tier-v2__prices"><span class="bundle-tier-v2__price">{{ t2 | money }}</span><span class="bundle-tier-v2__compare">{{ t2c | money }}</span></span>
+    </span>
+    <span class="bundle-tier-v2__slots" data-slots>
+      {% render 'bundle-slot', product: product, index: 1 %}
+      {% render 'bundle-slot', product: product, index: 2 %}
+    </span>
+  </button>
+
+  <button type="button" class="bundle-tier-v2" data-tier="3" data-price="{{ t3 }}">
+    <span class="bundle-tier-v2__row">
+      <span class="bundle-tier-v2__label">3 Pairs<span class="bundle-tier-v2__benefit">Buy 1 Get 1 75% Off</span></span>
+      <span class="bundle-tier-v2__prices"><span class="bundle-tier-v2__price">{{ t3 | money }}</span><span class="bundle-tier-v2__compare">{{ t3c | money }}</span></span>
+    </span>
+    <span class="bundle-tier-v2__save">You save {{ t3save | money }}</span>
+    <span class="bundle-tier-v2__slots" data-slots>
+      {% render 'bundle-slot', product: product, index: 1 %}
+      {% render 'bundle-slot', product: product, index: 2 %}
+      {% render 'bundle-slot', product: product, index: 3 %}
+    </span>
+  </button>
+
+  <button type="button" class="bundle-tier-v2" data-tier="4" data-price="{{ t4 }}">
+    <span class="bundle-tier-v2__badge">Group Offer!</span>
+    <span class="bundle-tier-v2__row">
+      <span class="bundle-tier-v2__label">4 Pairs<span class="bundle-tier-v2__benefit">Buy 3 Get 1 FREE</span></span>
+      <span class="bundle-tier-v2__prices"><span class="bundle-tier-v2__price">{{ t4 | money }}</span><span class="bundle-tier-v2__compare">{{ t4c | money }}</span></span>
+    </span>
+    <span class="bundle-tier-v2__save">You save {{ base | money }}</span>
+    <span class="bundle-tier-v2__slots" data-slots>
+      {% render 'bundle-slot', product: product, index: 1 %}
+      {% render 'bundle-slot', product: product, index: 2 %}
+      {% render 'bundle-slot', product: product, index: 3 %}
+      {% render 'bundle-slot', product: product, index: 4 %}
+    </span>
+  </button>
+
+  <p class="bundle-offer-v2__note">Discount applied automatically at checkout. Mix and match any size or color.</p>
+
+  <script type="application/json" data-bundle-options>{{ product.options | json }}</script>
+  <script type="application/json" data-bundle-variants>[{% for v in product.variants %}{"id":{{ v.id }},"available":{% if v.available %}true{% else %}false{% endif %},"options":{{ v.options | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-bundle-tiers]');
+    if (!root || root.__init) return;
+    root.__init = true;
+    var form = root.closest('form');
+    var atcBtn = form ? form.querySelector('.product-atc') : null;
+    var optionNames = JSON.parse(root.querySelector('[data-bundle-options]').textContent);
+    var variants = JSON.parse(root.querySelector('[data-bundle-variants]').textContent);
+    var tiers = root.querySelectorAll('.bundle-tier-v2');
+    var selectedTier = root.querySelector('.bundle-tier-v2.is-selected');
+
+    function fmt(cents) { return '$' + (cents / 100).toFixed(2); }
+
+    function tierNum() { return selectedTier ? parseInt(selectedTier.getAttribute('data-tier'), 10) : 1; }
+
+    function variantLookup(values) {
+      for (var i = 0; i < variants.length; i++) {
+        var v = variants[i], match = true;
+        for (var k = 0; k < optionNames.length; k++) {
+          if (values[k] !== null && v.options[k] !== values[k]) { match = false; break; }
+        }
+        if (match) return v;
+      }
+      return null;
+    }
+
+    function resolveSlot(slot) {
+      var values = [];
+      for (var k = 0; k < optionNames.length; k++) {
+        var sel = slot.querySelector('select[data-slot-option="' + CSS.escape(optionNames[k]) + '"]');
+        values.push(sel ? sel.value : null);
+      }
+      return variantLookup(values);
+    }
+
+    function slotsValid() {
+      if (tierNum() === 1) return true;
+      var slots = selectedTier.querySelectorAll('.bundle-slot');
+      var ok = true;
+      for (var i = 0; i < slots.length; i++) {
+        var v = resolveSlot(slots[i]);
+        var bad = !v || !v.available;
+        slots[i].querySelectorAll('select').forEach(function (s) { s.classList.toggle('is-unavailable', bad); });
+        if (bad) ok = false;
+      }
+      return ok;
+    }
+
+    function updateButton() {
+      if (!atcBtn) return;
+      if (!slotsValid()) {
+        atcBtn.disabled = true;
+        atcBtn.textContent = 'Combination Unavailable';
+        return;
+      }
+      atcBtn.disabled = false;
+      atcBtn.textContent = 'Add to Cart \u2014 ' + fmt(parseInt(selectedTier.getAttribute('data-price'), 10));
+    }
+
+    tiers.forEach(function (tier) {
+      tier.addEventListener('click', function (e) {
+        if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
+        tiers.forEach(function (t) { t.classList.remove('is-selected'); });
+        tier.classList.add('is-selected');
+        selectedTier = tier;
+        updateButton();
+      });
+      tier.querySelectorAll('select').forEach(function (s) {
+        s.addEventListener('click', function (e) { e.stopPropagation(); });
+        s.addEventListener('change', function () { updateButton(); });
+      });
+    });
+
+    if (form) {
+      // keep the tier price on the button even after theme.js variant updates
+      form.addEventListener('change', function () { setTimeout(updateButton, 60); });
+
+      form.addEventListener('submit', function (e) {
+        if (tierNum() === 1) return; // native single-item add via main pickers
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!slotsValid()) return;
+        var slots = selectedTier.querySelectorAll('.bundle-slot');
+        var items = [];
+        for (var i = 0; i < slots.length; i++) {
+          var v = resolveSlot(slots[i]);
+          if (!v) return;
+          items.push({ id: v.id, quantity: 1 });
+        }
+        if (atcBtn) { atcBtn.disabled = true; atcBtn.textContent = 'Adding\u2026'; }
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ items: items })
+        })
+          .then(function (r) { if (!r.ok) throw new Error('atc'); return r.json(); })
+          .then(function () {
+            if (atcBtn) atcBtn.textContent = 'Added \u2713';
+            document.dispatchEvent(new CustomEvent('cart:refresh'));
+            var openCart = document.querySelector('[data-action="open-cart"]');
+            if (openCart) openCart.click();
+            setTimeout(updateButton, 1800);
+          })
+          .catch(function () {
+            if (atcBtn) { atcBtn.disabled = false; atcBtn.textContent = 'Try Again'; }
+          });
+      }, true);
+    }
+
+    updateButton();
+  })();
+</script>
