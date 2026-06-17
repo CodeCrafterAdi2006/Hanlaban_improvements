@@ -172,8 +172,43 @@
     }
   }
 
-  if (document.readyState !== 'loading') { paint(); initHoverToggle(); }
-  else document.addEventListener('DOMContentLoaded', function () { paint(); initHoverToggle(); });
+  /* --- 5. Search Drawer Toggle --- */
+  function initSearchDrawer() {
+    var searchDrawer = document.getElementById('SearchDrawer');
+    if (!searchDrawer) return;
+    var searchInput = searchDrawer.querySelector('.search-drawer__input');
+
+    function openSearch() {
+      searchDrawer.setAttribute('aria-hidden', 'false');
+      if (searchInput) {
+        setTimeout(function() { searchInput.focus(); }, 150);
+      }
+    }
+
+    function closeSearch() {
+      searchDrawer.setAttribute('aria-hidden', 'true');
+      if (searchInput) {
+        searchInput.value = '';
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      var openBtn = e.target.closest('[data-action="open-search"]');
+      if (openBtn) {
+        e.preventDefault();
+        openSearch();
+      }
+
+      var closeBtn = e.target.closest('[data-action="close-search"]');
+      if (closeBtn) {
+        e.preventDefault();
+        closeSearch();
+      }
+    });
+  }
+
+  if (document.readyState !== 'loading') { paint(); initHoverToggle(); initSearchDrawer(); }
+  else document.addEventListener('DOMContentLoaded', function () { paint(); initHoverToggle(); initSearchDrawer(); });
   document.addEventListener('cards:rendered', function (e) {
     var root = e.detail && e.detail.root;
     paint(root);

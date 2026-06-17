@@ -168,6 +168,27 @@
     </nav>
   </div>
   <div class="mobile-nav__overlay" data-action="close-mobile-menu"></div>
+
+  <!-- Search Drawer -->
+  <div class="search-drawer" id="SearchDrawer" aria-hidden="true">
+    <div class="container search-drawer__inner">
+      <form action="/search" method="get" role="search" class="search-drawer__form">
+        <input type="hidden" name="type" value="product">
+        <div class="search-drawer__input-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-drawer__search-icon">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" name="q" placeholder="Search our collection..." aria-label="Search" class="search-drawer__input" autocomplete="off">
+        </div>
+      </form>
+      <button class="search-drawer__close" aria-label="Close search" data-action="close-search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="search-drawer__overlay" data-action="close-search"></div>
 </header>
 
 {% schema %}
