@@ -1,4 +1,6 @@
 # Hanlaban Store Improvements — CRO Theme Optimization
+<img width="1917" height="875" alt="image" src="https://github.com/user-attachments/assets/a8b4d12b-7a67-493f-8f95-ff50415086af" />
+
 
 This repository houses the custom storefront theme optimization and Conversion Rate Optimization (CRO) enhancements for **[Hanlaban](https://hanlaban.com/)**, an editorial-style e-commerce storefront.
 
